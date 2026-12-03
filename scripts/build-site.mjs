@@ -29,5 +29,5 @@ await writeFile(
 );
 await writeFile(new URL(".nojekyll", output), "");
 console.log(
-  "Static shell built in dist/. Model hosting must be configured before production deployment.",
+  "Static site built in dist/. Compressed model chunks are fetched separately from pinned GitHub raw URLs.",
 );

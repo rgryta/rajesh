@@ -2,4 +2,5 @@
 *.wasm binary -filter
 *.f32 binary -filter
 *.png binary -filter
+*.gz binary -filter
 public/vendor/** -whitespace

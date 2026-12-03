@@ -404,11 +404,12 @@ async function initialize() {
     manifest = await response.json();
     setManifest(manifest);
     const size = Object.values(manifest.files).reduce(
-      (sum, x) => sum + x.bytes,
+      (sum, x) =>
+        sum + (x.parts ? x.parts.reduce((n, p) => n + p.bytes, 0) : x.bytes),
       0,
     );
     $("inventory").textContent =
-      `First complete download: approximately ${(size / 1024 ** 3).toFixed(2)} GiB, including separation, voice models and MP3 runtime.`;
+      `First complete download: approximately ${(size / 1024 ** 3).toFixed(2)} GiB, including losslessly compressed models, separation and MP3 runtime.`;
     status(
       `Ready. The first run downloads large model files (up to ${(size / 1024 ** 3).toFixed(2)} GiB).`,
     );

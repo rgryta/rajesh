@@ -1,0 +1,15 @@
+node_modules/
+dist/
+public/models/
+*.onnx
+*.weights
+*.pth
+*.pt
+*.safetensors
+*.wav
+*.mp3
+*.flac
+*.npz
+*.log
+*.pid
+.DS_Store

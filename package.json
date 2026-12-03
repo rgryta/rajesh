@@ -1,0 +1,11 @@
+{
+  "name": "rajesh",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "build": "node scripts/build-site.mjs",
+    "check:repository": "node scripts/check-repository.mjs",
+    "test": "node --test test_dsp.mjs test_assets.mjs test_separator.mjs test_manifest.mjs test_profiles.mjs test_site.mjs"
+  }
+}

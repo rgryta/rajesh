@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#224d42" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; media-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'self'"
+    />
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>Rajesh V2 · Local browser converter</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">RAJESH · CLIENT-SIDE VOICE CONVERTER</div>
+      <h1>Your song. His voice.<br />Inside your browser.</h1>
+      <p class="intro">
+        Original words, melody and backing. The approved Sleigh reference. No
+        pitch shifting, new training or denoising.
+      </p>
+      <aside class="notice">
+        <strong>Your audio stays on your device.</strong> Audio stays in this
+        browser. Source extraction and separation use WebGPU and, where needed,
+        local WebAssembly CPU operators; diffusion and vocoding require WebGPU.
+        There is no native/Python or remote-inference fallback. Arbitrary-input
+        listening quality and physical mobile-device support remain
+        experimental.
+      </aside>
+      <section class="run" aria-labelledby="input-title">
+        <h2 id="input-title">Choose a song</h2>
+        <label for="file"
+          >Audio file · 8–600 seconds · maximum 50 MB · mono or stereo</label
+        >
+        <input
+          id="file"
+          type="file"
+          accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac,.webm"
+        />
+        <label for="mode">This file contains</label
+        ><select id="mode">
+          <option value="mix">
+            A full song — separate vocals and keep the original backing
+          </option>
+          <option value="vocal">
+            An isolated vocal — skip separation explicitly
+          </option>
+        </select>
+        <label for="profile">Processing profile · Firefox first</label>
+        <select id="profile">
+          <option value="auto">
+            Automatic — choose by available GPU limits
+          </option>
+          <option value="desktop" selected>
+            Desktop — existing 20.3-second windows
+          </option>
+          <option value="low">
+            Lower-buffer — 4-second windows · for constrained GPUs
+          </option>
+        </select>
+        <p>
+          Lower-buffer mode keeps the same FP32 voice weights and reference,
+          with smaller GPU workspaces and explicitly local WASM-CPU separation.
+          It does not shrink the ~2.1 GiB download or guarantee sufficient phone
+          RAM. Desktop remains the default for fidelity: shorter windows can
+          change pitch and timbre and are not quality-equivalent. Keep the page
+          in the foreground. The lower-buffer sample passed a listening check;
+          actual phone hardware and total memory use remain unvalidated.
+        </p>
+        <p>
+          Formats depend on your browser’s audio decoder. Full songs can take a
+          long time. Keep this page open; background operation and recovery
+          after closing the page are not guaranteed. Download your results
+          before leaving.
+        </p>
+        <button id="convert" disabled>Convert locally</button
+        ><button id="cancel" disabled>Cancel</button>
+        <p id="status" role="status" aria-live="polite">
+          Loading model inventory…
+        </p>
+        <progress
+          id="progress"
+          max="100"
+          value="0"
+          aria-label="Current processing stage"
+        ></progress>
+        <details id="errors" hidden>
+          <summary>Local error diagnostics</summary>
+          <pre id="error-text"></pre>
+          <button id="copy-error">Copy diagnostics</button
+          ><button id="save-error">Download diagnostics</button>
+        </details>
+      </section>
+      <section aria-labelledby="compare-title">
+        <h2 id="compare-title">Before / after</h2>
+        <p>
+          These controls refer to the same song. Playback is exclusive; switch
+          sides to hear the matching point.
+        </p>
+        <div class="scroll">
+          <div class="comparison">
+            <article>
+              <div class="eyebrow">BEFORE · ORIGINAL</div>
+              <h3>Your uploaded song</h3>
+              <audio id="before" controls preload="metadata"></audio>
+              <p>Original performance and backing.</p>
+            </article>
+            <article data-side="proposal">
+              <div class="eyebrow">AFTER · BROWSER PROPOSAL</div>
+              <h3>Rajesh V2 conversion</h3>
+              <audio id="after" controls preload="metadata"></audio>
+              <div id="downloads" hidden>
+                <a id="mix-download" download="rajesh-v2-mix.wav">Mix WAV</a> ·
+                <a id="dry-download" download="rajesh-v2-vocal.wav"
+                  >Vocal WAV</a
+                >
+                ·
+                <a id="raw-download" download="rajesh-v2-raw-vocal.wav"
+                  >Raw vocal WAV</a
+                ><br /><button id="mp3">Create MP3 locally</button
+                ><a id="mp3-download" download="rajesh-v2-mix.mp3" hidden
+                  >Download MP3</a
+                ><br /><a
+                  id="receipt-download"
+                  download="rajesh-v2-browser-receipt.json"
+                  >Processing receipt</a
+                >
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="run">
+        <h2>Offline preparation</h2>
+        <p id="inventory">Model download size is being calculated.</p>
+        <p>
+          The page and model files must be cached before disconnecting. Storage
+          can be evicted by the browser. App installation depends on your
+          browser; Firefox may not offer an install prompt.
+        </p>
+        <button id="offline" disabled>Prepare offline</button
+        ><button id="install" hidden>Install app</button>
+        <p id="offline-status" role="status">
+          Offline readiness has not been checked.
+        </p>
+      </section>
+      <details>
+        <summary>Measured result and limitations</summary>
+        <pre id="metrics">No conversion has run.</pre>
+        <p>
+          The reference conditioning and initial random-noise seed are fixed.
+          Every uploaded file receives fresh source-content, pitch and
+          length-regulation inference in the browser. Peak GPU/JS/WASM memory
+          has not been measured. Both profiles need shader-f16. Desktop requests
+          1 GiB GPU buffers; experimental lower-buffer mode requests 128 MiB
+          storage bindings and 256 MiB buffers. These are limits, not
+          measurements of memory consumption.
+        </p>
+      </details>
+      <footer>
+        Audio is processed locally, never uploaded. Use recordings and voices
+        you have permission to use.
+        <a href="credits.html">Third-party software</a>. Approved voice weights
+        are unchanged. Lower-buffer listening approval covers the tested sample,
+        not every input or mobile device.
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

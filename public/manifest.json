@@ -1,0 +1,226 @@
+{
+  "version": "rajesh-v2-browser-full-3",
+  "checkpoint_sha256": "8f0db52708cc0a979fe6d9332f8ebe2f4f3c40ce92939ec4be10d995c03d958e",
+  "reference_sha256": "928b8f411409d1932e5f69587ffcec6419b2d3dd2f3cb7944e2073f9caa9345b",
+  "source_samples_per_chunk": 895230,
+  "source_mel_frames": 1748,
+  "prompt_frames": 689,
+  "state_shape": [
+    1,
+    128,
+    2437
+  ],
+  "steps": 50,
+  "cfg": 0.7,
+  "sample_rate": 44100,
+  "feature_rate": 16000,
+  "pitch_frames": 2031,
+  "files": {
+    "models/content-native-accum.onnx": {
+      "bytes": 223884,
+      "sha256": "1f2207ea08ec03b46bf41279936a1ee12829fc8c1afb7dbd55701afe77c3da07"
+    },
+    "models/content-native-accum.onnx.weights": {
+      "bytes": 351019968,
+      "sha256": "7a4d3c52bd3dcfe81bee1adc6f9373f5fd8546222168521c4be9140b19ce8d6a"
+    },
+    "models/generate-low.onnx": {
+      "bytes": 4078033,
+      "sha256": "00c71bedf7d9508b253a8c71d1cdfc1f0091dd8b1eb9c15cba1b5620217f6cf1"
+    },
+    "models/generate-low.onnx.weights": {
+      "bytes": 1334636,
+      "sha256": "90ae2155da09fb4db5c2f5e3df11e68581554efd93c83bc65e79522525527fa3"
+    },
+    "models/generate.onnx": {
+      "bytes": 8396902,
+      "sha256": "518b6e13aa0b9931adf855a2e1acad82368e3a38275f49ef19f21ee92cfe2dd2"
+    },
+    "models/generate.onnx.weights": {
+      "bytes": 701818172,
+      "sha256": "650c76fb5b82e745ccdbfeeb229d0189dd016556693f8600670c0d952cee698a"
+    },
+    "models/pitch.onnx": {
+      "bytes": 137598,
+      "sha256": "4d824d606ae88b0d995afc534d6c3d24195d80dd7c5ee17fc28db68bc9d10ada"
+    },
+    "models/pitch.onnx.weights": {
+      "bytes": 366042720,
+      "sha256": "d41047f1c5c54388a75f893ec7cc5b004cfb5814f322c2cd1be4351887b35edb"
+    },
+    "models/regulate.onnx": {
+      "bytes": 26012,
+      "sha256": "d9ceedd27a106952cd1dc61e28562450301c3136dd3518dd9f387c2e49ca4d07"
+    },
+    "models/regulate.onnx.weights": {
+      "bytes": 33859584,
+      "sha256": "f36788c7ea48db4e2c6ed823b27c22c8644d652ebe81fdbdc68556da48058ea1"
+    },
+    "models/resample.onnx": {
+      "bytes": 309635,
+      "sha256": "461823f3d8148bd944f8f90bc4b2083a35a09e166c9c93741482709a1a8cbf47"
+    },
+    "models/separator.onnx": {
+      "bytes": 6512136,
+      "sha256": "959c8a4a8af51cce9761d2d521f870805a848a22bbbaba48b65eb8bb87b018ca"
+    },
+    "models/separator.onnx.weights": {
+      "bytes": 167880704,
+      "sha256": "1364558e42dd19130ae8c58da46a8ac08df2bb085b4d62e0b07d08adbacad2fd"
+    },
+    "models/vocoder.onnx": {
+      "bytes": 1525102,
+      "sha256": "bf9d1beb7eac180e9237f0f1b8812dc277e9e1c8bc1120b890b7ba5b18988a69"
+    },
+    "models/vocoder.onnx.weights": {
+      "bytes": 488603520,
+      "sha256": "1baf98ee1d0291f22b5105e867ccfeaf4368215d15204b831392a1b9015cdda8"
+    },
+    "vendor/demucs/LICENSE": {
+      "bytes": 1056,
+      "sha256": "75486ea0af9309140ca6e2c401d7e67bea8f4892344e5707f6394dc5e83dfc44"
+    },
+    "vendor/demucs/constants.js": {
+      "bytes": 426,
+      "sha256": "be28bc4ae2d3cf7b962e158f6668221d357ad38a6d4fdc8e41d48a3c6a82c634"
+    },
+    "vendor/demucs/fft.js": {
+      "bytes": 6313,
+      "sha256": "d9fa28b25c7f4a0c6ee10b42d4229d8dbe9d9fefe46c780263c8b9a700e96b80"
+    },
+    "vendor/demucs/processor.js": {
+      "bytes": 12222,
+      "sha256": "44be3bcb08b0b7452c1315322dc05dbed047881f7c48d151e53266cf9d711ed3"
+    },
+    "vendor/ffmpeg/COPYING.GPLv2": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "vendor/ffmpeg/ffmpeg-core.js": {
+      "bytes": 112059,
+      "sha256": "b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21"
+    },
+    "vendor/ffmpeg/ffmpeg-core.wasm": {
+      "bytes": 32232419,
+      "sha256": "9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7"
+    },
+    "vendor/ort-wasm-simd-threaded.asyncify.mjs": {
+      "bytes": 53457,
+      "sha256": "59cf781530e1a16df2a291d78798e3ec1152467edaec402d6f9599d85047c302"
+    },
+    "vendor/ort-wasm-simd-threaded.asyncify.wasm": {
+      "bytes": 28747738,
+      "sha256": "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"
+    },
+    "vendor/ort-wasm-simd-threaded.jsep.mjs": {
+      "bytes": 47250,
+      "sha256": "7838b4b2e77d6f1a739cd0de800e7f18a089328b365e6af4d416a88a94fd7fd3"
+    },
+    "vendor/ort-wasm-simd-threaded.jsep.wasm": {
+      "bytes": 29520971,
+      "sha256": "5ab8361783822d02a57d1e97cf2514bceb451a628f2b29ae0d7b6e618201ff8f"
+    },
+    "vendor/ort-wasm-simd-threaded.jspi.mjs": {
+      "bytes": 51321,
+      "sha256": "eeb051cdbdb9f6edd8992cb4f81ad3c94ad01e4d8f767ffb415143e8afc41fc5"
+    },
+    "vendor/ort-wasm-simd-threaded.jspi.wasm": {
+      "bytes": 17920659,
+      "sha256": "b89a3efceeb6df2ba29a66fef59f48fd7b7c22a62af54c3cfe05e63863a07fd5"
+    },
+    "vendor/ort-wasm-simd-threaded.mjs": {
+      "bytes": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    "vendor/ort-wasm-simd-threaded.wasm": {
+      "bytes": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    },
+    "vendor/ort.webgpu.bundle.min.mjs": {
+      "bytes": 122491,
+      "sha256": "c90275ffcd0e74e8929f527840ce9339399bfd45f11a74887e4b81a893907b70"
+    },
+    "seed/noise-low.f32": {
+      "bytes": 528896,
+      "sha256": "44c669a92c7762ae2a731f65cf5e5e93164a14774a41db89a72248e1652d5025"
+    },
+    "seed/noise.f32": {
+      "bytes": 1247744,
+      "sha256": "0f9793374ece24331a6b025d8caceda8bc4482ad5dec58efe7391942afd2e38a"
+    },
+    "seed/times.f32": {
+      "bytes": 204,
+      "sha256": "ed1ac008bb391322921c8b6a3d288052f0ed143776e470dc59d476bb25711d34"
+    }
+  },
+  "scope": "Fresh browser source content, RMVPE pitch and variable-length conditioning; WebGPU diffusion/vocoding. Fixed approved target-reference conditioning only.",
+  "native_inference": false,
+  "desktop_profile": {
+    "diffusion_precision": "float32",
+    "source_encoder_precision": "original FP16 values and activation boundaries, FP32 accumulation",
+    "minimum_gpu_buffer_bytes": 1073741824,
+    "mobile_device_validated": false
+  },
+  "vocoder_hop": 512,
+  "vocoder_chunk_frames": 256,
+  "vocoder_context_frames": 64,
+  "separator": {
+    "model": "htdemucs",
+    "sources": [
+      "drums",
+      "bass",
+      "other",
+      "vocals"
+    ],
+    "samples": 343980,
+    "sample_rate": 44100,
+    "named_parameters_sha256": "e863834656d51bdb860b70e9331d1b033d617bdb3ab976b5ab3ef27f64c96535",
+    "max_split_error": 0.0,
+    "weights_changed": false,
+    "fft": "external browser JS FFT/iFFT; neural model unchanged"
+  },
+  "content_model": "content-native-accum",
+  "low_memory_profile": {
+    "source_samples": 176400,
+    "source_frames": 344,
+    "state_shape": [
+      1,
+      128,
+      1033
+    ],
+    "reference_frames": 689,
+    "precision": "float32, unchanged learned parameters",
+    "shared_existing_weight_bytes": 698669568,
+    "additional_weight_bytes": 1334636,
+    "cpu_masked_desktop_parity_max_error": 2.682209014892578e-07,
+    "cpu_masked_desktop_parity_rmse": 3.378893970113691e-08,
+    "attention_score_buffer_bytes": 102440544,
+    "physical_mobile_device_validated": false,
+    "noise": "Per-channel crop of the existing seed-42 initial noise; reference region remains zero"
+  },
+  "model_weights": {
+    "content-native-accum": [
+      "content-native-accum.onnx.weights"
+    ],
+    "generate": [
+      "generate.onnx.weights"
+    ],
+    "generate-low": [
+      "generate-low.onnx.weights",
+      "generate.onnx.weights"
+    ],
+    "pitch": [
+      "pitch.onnx.weights"
+    ],
+    "regulate": [
+      "regulate.onnx.weights"
+    ],
+    "resample": [],
+    "separator": [
+      "separator.onnx.weights"
+    ],
+    "vocoder": [
+      "vocoder.onnx.weights"
+    ]
+  }
+}

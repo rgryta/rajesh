@@ -1,0 +1,5 @@
+* -filter
+*.wasm binary -filter
+*.f32 binary -filter
+*.png binary -filter
+public/vendor/** -whitespace

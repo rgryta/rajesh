@@ -64,11 +64,12 @@
         <p>
           Lower-buffer mode keeps the same FP32 voice weights and reference,
           with smaller GPU workspaces and explicitly local WASM-CPU separation.
-          It does not shrink the ~2.1 GiB download or guarantee sufficient phone
-          RAM. Desktop is preferred for fidelity: shorter windows can change
-          pitch and timbre and are not quality-equivalent. Keep the page in the
-          foreground. The lower-buffer sample passed a listening check; actual
-          phone hardware and total memory use remain unvalidated.
+          Lossless compression reduces downloads, not the ~2.1 GiB unpacked
+          model cache or the RAM requirements. Desktop is preferred for
+          fidelity: shorter windows can change pitch and timbre and are not
+          quality-equivalent. Keep the page in the foreground. The lower-buffer
+          sample passed a listening check; actual phone hardware and total
+          memory use remain unvalidated.
         </p>
         <p>
           Formats depend on your browser’s audio decoder. Full songs can take a

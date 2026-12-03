@@ -1,5 +1,11 @@
 name: Deploy Pages
 on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "scripts/build-site.mjs"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
   contents: read

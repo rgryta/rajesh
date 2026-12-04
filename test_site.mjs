@@ -132,6 +132,23 @@ test("PWA resources are relative and no protected songs or model binaries are ne
   );
   assert.ok(!html.includes("saved-test"));
   assert.ok(!html.includes('href="/'));
+  assert.ok(html.includes('class="vinyl"'));
+  assert.ok(html.includes("Now starring"));
+  const app = readFileSync(new URL("./public/app.js", import.meta.url), "utf8");
+  const ids = new Set(
+    Array.from(html.matchAll(/id="([^"]+)"/g), (match) => match[1]),
+  );
+  for (const match of app.matchAll(/\$\("([^"]+)"\)/g))
+    assert.ok(ids.has(match[1]), `Missing UI control: ${match[1]}`);
+  assert.equal(ids.size, Array.from(html.matchAll(/id="([^"]+)"/g)).length);
+  const worker = readFileSync(
+    new URL("./public/sw.js", import.meta.url),
+    "utf8",
+  );
+  for (const path of ["style.css?v=studio-1", "app.js?v=studio-1"]) {
+    assert.ok(html.includes(path));
+    assert.ok(worker.includes(path));
+  }
   assert.equal(
     readFileSync(new URL("./.gitattributes", import.meta.url), "utf8").split(
       "\n",

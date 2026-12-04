@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#224d42" />
+    <meta name="theme-color" content="#f3efe6" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com; media-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'self'"
@@ -11,164 +11,322 @@
     <link rel="manifest" href="./app.webmanifest" />
     <link rel="icon" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <title>Rajesh V2 · Local browser converter</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Rajesh — Your song. A new leading voice.</title>
+    <link rel="stylesheet" href="style.css?v=studio-1" />
   </head>
   <body>
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="Rajesh home"
+        >rajesh<span class="brand-dot">.</span></a
+      ><span class="version"
+        ><span class="live-dot"></span> V2 · THE BROWSER REMIX ROOM</span
+      >
+    </header>
     <main>
-      <div class="eyebrow">RAJESH · CLIENT-SIDE VOICE CONVERTER</div>
-      <h1>Your song. His voice.<br />Inside your browser.</h1>
-      <p class="intro">
-        Original words, melody and backing. The approved Sleigh reference. No
-        pitch shifting, new training or denoising.
-      </p>
-      <aside class="notice">
-        <strong>Your audio stays on your device.</strong> Audio stays in this
-        browser. Source extraction and separation use WebGPU and, where needed,
-        local WebAssembly CPU operators; diffusion and vocoding require WebGPU.
-        There is no native/Python or remote-inference fallback. Arbitrary-input
-        listening quality and physical mobile-device support remain
-        experimental.
-      </aside>
-      <section class="run" aria-labelledby="input-title">
-        <h2 id="input-title">Choose a song</h2>
-        <label for="file"
-          >Audio file · 8–600 seconds · maximum 50 MB · mono or stereo</label
-        >
-        <input
-          id="file"
-          type="file"
-          accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac,.webm"
-        />
-        <label for="mode">This file contains</label
-        ><select id="mode">
-          <option value="mix">
-            A full song — separate vocals and keep the original backing
-          </option>
-          <option value="vocal">
-            An isolated vocal — skip separation explicitly
-          </option>
-        </select>
-        <label for="profile">Processing profile · Firefox first</label>
-        <select id="profile">
-          <option value="auto" selected>
-            Automatic — choose by available GPU limits
-          </option>
-          <option value="desktop">
-            Desktop — existing 20.3-second windows
-          </option>
-          <option value="low">
-            Lower-buffer — 4-second windows · for constrained GPUs
-          </option>
-        </select>
-        <p>
-          Lower-buffer mode keeps the same FP32 voice weights and reference,
-          with smaller GPU workspaces and explicitly local WASM-CPU separation.
-          Lossless compression reduces downloads, not the ~2.1 GiB unpacked
-          model cache or the RAM requirements. Desktop is preferred for
-          fidelity: shorter windows can change pitch and timbre and are not
-          quality-equivalent. Keep the page in the foreground. The lower-buffer
-          sample passed a listening check; actual phone hardware and total
-          memory use remain unvalidated.
-        </p>
-        <p>
-          Formats depend on your browser’s audio decoder. Full songs can take a
-          long time. Keep this page open; background operation and recovery
-          after closing the page are not guaranteed. Download your results
-          before leaving.
-        </p>
-        <button id="convert" disabled>Convert locally</button
-        ><button id="cancel" disabled>Cancel</button>
-        <p id="status" role="status" aria-live="polite">
-          Loading model inventory…
-        </p>
-        <progress
-          id="progress"
-          max="100"
-          value="0"
-          aria-label="Current processing stage"
-        ></progress>
-        <details id="errors" hidden>
-          <summary>Local error diagnostics</summary>
-          <pre id="error-text"></pre>
-          <button id="copy-error">Copy diagnostics</button
-          ><button id="save-error">Download diagnostics</button>
-        </details>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A FAMILIAR SONG. AN UNEXPECTED FRONTMAN.</p>
+          <h1 id="hero-title">
+            Your song.<br />Now starring <span>Rajesh.</span>
+          </h1>
+          <p class="intro">
+            Keep the lyrics, the melody and the music.<br />Give the lead vocal
+            a little more character.
+          </p>
+          <div class="hero-tags">
+            <span>Original performance</span><span>One approved voice</span
+            ><span>Inside your browser</span>
+          </div>
+        </div>
+        <div class="record-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="vinyl">
+            <div class="vinyl-label">
+              <span>RAJESH</span><strong>SIDE V2</strong><i></i
+              ><small>ORIGINAL SONG<br />NEW LEADING VOICE</small>
+            </div>
+          </div>
+          <div class="sticker">SAME SONG.<br />DIFFERENT ENERGY.</div>
+        </div>
       </section>
-      <section aria-labelledby="compare-title">
-        <h2 id="compare-title">Before / after</h2>
-        <p>
-          These controls refer to the same song. Playback is exclusive; switch
-          sides to hear the matching point.
-        </p>
-        <div class="scroll">
-          <div class="comparison">
-            <article>
-              <div class="eyebrow">BEFORE · ORIGINAL</div>
-              <h3>Your uploaded song</h3>
-              <audio id="before" controls preload="metadata"></audio>
-              <p>Original performance and backing.</p>
-            </article>
-            <article data-side="proposal">
-              <div class="eyebrow">AFTER · BROWSER PROPOSAL</div>
-              <h3>Rajesh V2 conversion</h3>
-              <audio id="after" controls preload="metadata"></audio>
-              <div id="downloads" hidden>
-                <a id="mix-download" download="rajesh-v2-mix.wav">Mix WAV</a> ·
-                <a id="dry-download" download="rajesh-v2-vocal.wav"
-                  >Vocal WAV</a
-                >
-                ·
-                <a id="raw-download" download="rajesh-v2-raw-vocal.wav"
+      <section class="studio" aria-label="Convert a song">
+        <div class="upload-panel">
+          <div class="section-top">
+            <span class="step-number">01 / THE ORIGINAL</span
+            ><span class="availability">AUDIO STAYS WITH YOU</span>
+          </div>
+          <h2>Bring your song.</h2>
+          <p class="panel-intro">
+            A clear lead singer makes the best starting point.
+          </p>
+          <input
+            id="file"
+            class="visually-hidden"
+            type="file"
+            accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac,.webm"
+            aria-label="Choose an audio file to convert"
+          />
+          <label id="dropzone" class="dropzone" for="file"
+            ><span class="upload-icon" aria-hidden="true">↗</span
+            ><strong>Drop your song here</strong
+            ><span>or click to browse your files</span
+            ><small
+              >8 seconds–10 minutes · Up to 50 MB · MP3, WAV &amp; more</small
+            ></label
+          >
+          <div id="selected" class="selected" hidden>
+            <span class="file-icon" aria-hidden="true">♪</span>
+            <div>
+              <strong id="filename"></strong><span id="filesize"></span>
+            </div>
+            <button id="clear-file" class="text-button" type="button">
+              Remove
+            </button>
+          </div>
+          <details class="studio-settings">
+            <summary>
+              Studio settings <span>Automatic GPU profile</span>
+            </summary>
+            <label for="mode">This file contains</label
+            ><select id="mode">
+              <option value="mix">
+                A full song — keep the original backing
+              </option>
+              <option value="vocal">An isolated vocal — skip separation</option>
+            </select>
+            <label for="profile">Processing profile · Firefox first</label
+            ><select id="profile">
+              <option value="auto" selected>
+                Automatic — choose by available GPU limits
+              </option>
+              <option value="desktop">Desktop — 20.3-second windows</option>
+              <option value="low">Lower-buffer — 4-second windows</option>
+            </select>
+            <p>
+              Both profiles use the same FP32 voice weights and reference.
+              Smaller windows can change pitch and timbre; the lower-buffer
+              sample passed a listening check, but real phone hardware and total
+              memory use remain unvalidated.
+            </p>
+          </details>
+          <button id="convert" class="primary-button" type="button" disabled>
+            <span>Make it Rajesh</span><span aria-hidden="true">↗</span>
+          </button>
+          <p class="privacy">
+            Your audio stays on this device. No cloud conversion, no training on
+            your upload.
+          </p>
+        </div>
+        <div class="output-panel">
+          <div class="section-top">
+            <span class="step-number">02 / THE NEW LEAD</span
+            ><span class="voice-tag">RAJESH V2</span>
+          </div>
+          <div id="empty-result" class="empty-result">
+            <div class="mini-record" aria-hidden="true"><span>R</span></div>
+            <h2>One song. A new personality.</h2>
+            <p>
+              Your converted track will appear here.<br />Compare the voices,
+              then take the MP3 or lossless WAV.
+            </p>
+            <div class="process-line">
+              <span>Separate</span><span>Revoice</span><span>Preserve tone</span
+              ><span>Level</span>
+            </div>
+          </div>
+          <div id="work-panel" class="progress-panel" hidden>
+            <p class="working-label">IN THE STUDIO</p>
+            <h2>Your browser is on it.</h2>
+            <progress
+              id="progress"
+              max="100"
+              value="0"
+              aria-label="Current processing stage"
+            ></progress
+            ><button
+              id="cancel"
+              class="secondary-button"
+              type="button"
+              disabled
+            >
+              Cancel
+            </button>
+            <p class="patience">
+              Keep this page open and in the foreground. Refreshing or closing
+              it stops the current conversion. Completed downloads remain yours.
+            </p>
+          </div>
+          <div id="completed-heading" class="result" hidden>
+            <p class="working-label">THE NEW LEAD HAS ARRIVED</p>
+            <h2>Your Rajesh song.</h2>
+            <p class="panel-intro">
+              Compare the matching moment below, then take your track.
+            </p>
+          </div>
+          <p id="status" class="studio-status" role="status" aria-live="polite">
+            Opening the studio…
+          </p>
+          <div id="downloads" hidden>
+            <div class="download-row">
+              <a
+                id="mix-download"
+                class="download-primary"
+                download="rajesh-v2-mix.wav"
+                >Lossless WAV <span aria-hidden="true">↓</span></a
+              ><button id="mp3" class="download-secondary" type="button">
+                Create MP3 locally</button
+              ><a
+                id="mp3-download"
+                class="download-primary"
+                download="rajesh-v2-mix.mp3"
+                hidden
+                >Download MP3 <span aria-hidden="true">↓</span></a
+              >
+            </div>
+            <details class="result-extras">
+              <summary>Vocal tracks &amp; processing receipt</summary>
+              <div class="extra-downloads">
+                <a id="dry-download" download="rajesh-v2-vocal.wav">Vocal WAV</a
+                ><a id="raw-download" download="rajesh-v2-raw-vocal.wav"
                   >Raw vocal WAV</a
-                ><br /><button id="mp3">Create MP3 locally</button
-                ><a id="mp3-download" download="rajesh-v2-mix.mp3" hidden
-                  >Download MP3</a
-                ><br /><a
+                ><a
                   id="receipt-download"
                   download="rajesh-v2-browser-receipt.json"
                   >Processing receipt</a
                 >
               </div>
+            </details>
+            <p class="result-note">
+              Original performance, new voice. Check pronunciation and vocal
+              balance before sharing. Download your results before leaving.
+            </p>
+          </div>
+          <details id="errors" class="error-panel" hidden>
+            <summary>This take didn’t finish · local diagnostics</summary>
+            <pre id="error-text"></pre>
+            <button id="copy-error" class="secondary-button" type="button">
+              Copy diagnostics</button
+            ><button id="save-error" class="secondary-button" type="button">
+              Download diagnostics
+            </button>
+          </details>
+        </div>
+      </section>
+      <section class="listening-room" aria-labelledby="compare-title">
+        <div class="listening-heading">
+          <div>
+            <p class="eyebrow">THE SAME SONG. SIDE BY SIDE.</p>
+            <h2 id="compare-title">Hear the difference.</h2>
+          </div>
+          <p>
+            Switch sides to hear the matching moment.<br />Only one voice plays
+            at a time.
+          </p>
+        </div>
+        <div class="scroll">
+          <div class="comparison">
+            <article data-side="before">
+              <span class="step-number">BEFORE / THE ORIGINAL</span>
+              <h3>Your uploaded song.</h3>
+              <audio
+                id="before"
+                controls
+                preload="metadata"
+                aria-label="Play the original song"
+              ></audio>
+              <p>The original performance and backing.</p>
+            </article>
+            <article data-side="proposal">
+              <span class="step-number">AFTER / THE NEW LEAD</span>
+              <h3>Now starring Rajesh.</h3>
+              <audio
+                id="after"
+                controls
+                preload="metadata"
+                aria-label="Play the Rajesh conversion"
+              ></audio>
+              <p>The same words and music. A different leading voice.</p>
             </article>
           </div>
         </div>
       </section>
-      <section class="run">
-        <h2>Offline preparation</h2>
-        <p id="inventory">Model download size is being calculated.</p>
-        <p>
-          The page and model files must be cached before disconnecting. Storage
-          can be evicted by the browser. App installation depends on your
-          browser; Firefox may not offer an install prompt.
-        </p>
-        <button id="offline" disabled>Prepare offline</button
-        ><button id="install" hidden>Install app</button>
-        <p id="offline-status" role="status">
-          Offline readiness has not been checked.
-        </p>
+      <section class="how-it-works">
+        <div>
+          <span>01</span>
+          <h3>Your performance stays.</h3>
+          <p>
+            No lyric rewriting or melody replacement. We work from the original
+            singing.
+          </p>
+        </div>
+        <div>
+          <span>02</span>
+          <h3>The voice gets character.</h3>
+          <p>
+            The approved V2 voice, the Sleigh singing reference, and unchanged
+            FP32 weights. No new training on your song.
+          </p>
+        </div>
+        <div>
+          <span>03</span>
+          <h3>The mix gets attention.</h3>
+          <p>
+            Gentle vocal leveling and the original instrumental bed. No
+            denoising or pitch shifting.
+          </p>
+        </div>
       </section>
-      <details>
-        <summary>Measured result and limitations</summary>
+      <section class="offline-room" aria-labelledby="offline-title">
+        <div>
+          <p class="eyebrow">MAKE ROOM FOR THE ENCORE</p>
+          <h2 id="offline-title">Take the studio offline.</h2>
+          <p id="inventory">Checking the model inventory…</p>
+          <p>
+            Download and cache the models before disconnecting. Compression
+            saves download size, not the ~2.1 GiB unpacked cache or RAM
+            requirements. Browser storage can be evicted; installation depends
+            on your browser.
+          </p>
+        </div>
+        <div class="offline-actions">
+          <button id="offline" class="secondary-button" type="button" disabled>
+            Prepare offline</button
+          ><button id="install" class="secondary-button" type="button" hidden>
+            Install app
+          </button>
+          <p id="offline-status" role="status">
+            Offline readiness has not been checked.
+          </p>
+        </div>
+      </section>
+      <details class="technical-details">
+        <summary>Under the record sleeve · processing details</summary>
         <pre id="metrics">No conversion has run.</pre>
         <p>
-          The reference conditioning and initial random-noise seed are fixed.
-          Every uploaded file receives fresh source-content, pitch and
-          length-regulation inference in the browser. Peak GPU/JS/WASM memory
-          has not been measured. Both profiles need shader-f16. Desktop requests
-          1 GiB GPU buffers; experimental lower-buffer mode requests 128 MiB
-          storage bindings and 256 MiB buffers. These are limits, not
-          measurements of memory consumption.
+          Every file receives fresh content and pitch extraction in this
+          browser. Source extraction and separation use WebGPU and, where
+          needed, local WASM CPU operators. Lower-buffer separation explicitly
+          uses local WASM CPU. Diffusion and vocoding require WebGPU; there is
+          no native/Python or remote inference fallback.
+        </p>
+        <p>
+          Both profiles need shader-f16. Desktop requests 1 GiB GPU buffers;
+          lower-buffer mode requests 128 MiB storage bindings and 256 MiB
+          buffers. These are limits, not measurements of memory consumption.
+          Physical phone compatibility and peak GPU/JS/WASM memory remain
+          unvalidated. File formats depend on your browser’s audio decoder.
         </p>
       </details>
-      <footer>
-        Audio is processed locally, never uploaded. Use recordings and voices
-        you have permission to use.
-        <a href="credits.html">Third-party software</a>. Approved voice weights
-        are unchanged. Lower-buffer listening approval covers the tested sample,
-        not every input or mobile device.
-      </footer>
     </main>
-    <script type="module" src="app.js"></script>
+    <footer>
+      <span class="wordmark">rajesh<span class="brand-dot">.</span></span>
+      <p>
+        Built for a little musical mischief. Use recordings and voices you have
+        permission to use.<br />On-device studio · Unchanged V2 voice ·
+        <a href="credits.html">Third-party software</a>
+      </p>
+    </footer>
+    <script type="module" src="app.js?v=studio-1"></script>
   </body>
 </html>

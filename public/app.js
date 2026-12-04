@@ -30,6 +30,11 @@ function controls() {
   $("offline").disabled = busy || !manifest || !registration;
   $("cancel").disabled = !busy;
   $("mp3").disabled = busy || !mixBlob;
+  $("clear-file").disabled = busy;
+  $("dropzone").classList.toggle("disabled", busy);
+  $("empty-result").hidden = busy || Boolean(mixBlob) || !$("errors").hidden;
+  $("work-panel").hidden = !busy;
+  $("completed-heading").hidden = busy || !mixBlob;
 }
 function status(message) {
   $("status").textContent = message;
@@ -87,12 +92,45 @@ function clearResult() {
 $("file").addEventListener("change", () => {
   clearResult();
   const file = $("file").files[0];
+  $("selected").hidden = !file;
+  $("filename").textContent = file?.name ?? "";
+  $("filesize").textContent = file
+    ? `${(file.size / 1024 ** 2).toFixed(1)} MB · Stays in this browser`
+    : "";
   if (file) {
     $("before").src = url(file);
     status(`Selected ${file.name}. Audio is not uploaded.`);
+  } else {
+    status("Choose a song to start a new take.");
   }
   controls();
 });
+$("clear-file").onclick = () => {
+  if (busy) return;
+  $("file").value = "";
+  $("file").dispatchEvent(new Event("change"));
+};
+for (const name of ["dragenter", "dragover"])
+  $("dropzone").addEventListener(name, (event) => {
+    event.preventDefault();
+    if (!busy) $("dropzone").classList.add("drag-over");
+  });
+for (const name of ["dragleave", "drop"])
+  $("dropzone").addEventListener(name, (event) => {
+    event.preventDefault();
+    $("dropzone").classList.remove("drag-over");
+  });
+$("dropzone").addEventListener("drop", (event) => {
+  if (busy) return;
+  if (event.dataTransfer.files.length !== 1) {
+    status("Choose one song at a time.");
+    return;
+  }
+  $("file").files = event.dataTransfer.files;
+  $("file").dispatchEvent(new Event("change"));
+});
+window.addEventListener("dragover", (event) => event.preventDefault());
+window.addEventListener("drop", (event) => event.preventDefault());
 let activePlayer = null;
 for (const player of [$("before"), $("after")]) {
   const other = player === $("before") ? $("after") : $("before");

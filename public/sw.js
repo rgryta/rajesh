@@ -5,8 +5,8 @@ const MANIFEST = new URL("manifest.json", SCOPE).href;
 const SHELL = [
   "./",
   "./index.html",
-  "./style.css",
-  "./app.js",
+  "./style.css?v=studio-1",
+  "./app.js?v=studio-1",
   "./assets.js",
   "./profiles.js",
   "./errors.js",

@@ -6,6 +6,7 @@ import {
 } from "./assets.js";
 import { errorText } from "./errors.js";
 import { isolate } from "./isolation.js";
+import { precisionManifest } from "./precision.js";
 
 const $ = (id) => document.getElementById(id);
 let manifest,
@@ -25,7 +26,8 @@ function url(blob) {
   return value;
 }
 function controls() {
-  for (const id of ["file", "mode", "profile"]) $(id).disabled = busy;
+  for (const id of ["file", "mode", "profile", "precision"])
+    $(id).disabled = busy;
   $("convert").disabled = busy || !manifest || !$("file").files.length;
   $("offline").disabled = busy || !manifest || !registration;
   $("cancel").disabled = !busy;
@@ -216,7 +218,7 @@ async function duration(file) {
 }
 
 function startWorker(type, payload = {}, transfers = []) {
-  const own = new Worker("./worker.js", { type: "module" });
+  const own = new Worker("./worker.js?v=compact-1", { type: "module" });
   worker = own;
   own.onerror = (event) => {
     if (worker === own)
@@ -262,7 +264,10 @@ function startWorker(type, payload = {}, transfers = []) {
       stop();
     }
   };
-  own.postMessage({ type, ...payload }, transfers);
+  own.postMessage(
+    { type, precision: $("precision").value, ...payload },
+    transfers,
+  );
 }
 
 $("convert").onclick = async () => {
@@ -430,6 +435,30 @@ $("mp3").onclick = async () => {
   }
 };
 
+function inventory() {
+  const selected = precisionManifest(manifest, $("precision").value);
+  const size = Object.values(selected.files).reduce(
+    (sum, entry) =>
+      sum +
+      (entry.parts
+        ? entry.parts.reduce((n, part) => n + part.bytes, 0)
+        : entry.bytes),
+    0,
+  );
+  $("inventory").textContent =
+    `First complete download: approximately ${(size / 1024 ** 3).toFixed(2)} GiB for ${$("precision").value === "q8" ? "Q8 / FP16 hybrid" : "FP32"}, including separation and MP3 runtime.`;
+  return size;
+}
+$("precision").addEventListener("change", () => {
+  try {
+    inventory();
+    $("offline-status").textContent =
+      "Offline readiness for this precision has not been checked. Use Prepare offline before disconnecting.";
+  } catch (error) {
+    fail(error);
+  }
+});
+
 async function initialize() {
   let manifestResponse;
   try {
@@ -441,13 +470,7 @@ async function initialize() {
     manifestResponse = response.clone();
     manifest = await response.json();
     setManifest(manifest);
-    const size = Object.values(manifest.files).reduce(
-      (sum, x) =>
-        sum + (x.parts ? x.parts.reduce((n, p) => n + p.bytes, 0) : x.bytes),
-      0,
-    );
-    $("inventory").textContent =
-      `First complete download: approximately ${(size / 1024 ** 3).toFixed(2)} GiB, including losslessly compressed models, separation and MP3 runtime.`;
+    const size = inventory();
     status(
       `Ready. The first run downloads large model files (up to ${(size / 1024 ** 3).toFixed(2)} GiB).`,
     );

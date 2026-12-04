@@ -145,7 +145,7 @@ test("PWA resources are relative and no protected songs or model binaries are ne
     new URL("./public/sw.js", import.meta.url),
     "utf8",
   );
-  for (const path of ["style.css?v=studio-1", "app.js?v=studio-1"]) {
+  for (const path of ["style.css?v=studio-1", "app.js?v=compact-1"]) {
     assert.ok(html.includes(path));
     assert.ok(worker.includes(path));
   }

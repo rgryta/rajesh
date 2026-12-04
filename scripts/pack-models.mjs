@@ -10,12 +10,16 @@ const manifest = JSON.parse(
   await readFile(new URL("../public/manifest.json", import.meta.url), "utf8"),
 );
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const index = { version: 1, chunk_bytes: 32 * 1024 ** 2, models: {} };
+const selected = new Set(process.argv.slice(3));
+const index = selected.size
+  ? JSON.parse(await readFile(new URL("index.json", root), "utf8"))
+  : { version: 1, chunk_bytes: 32 * 1024 ** 2, models: {} };
 await mkdir(root, { recursive: true });
 let originalBytes = 0,
   compressedBytes = 0;
 for (const [path, expected] of Object.entries(manifest.files)) {
-  if (!path.startsWith("models/")) continue;
+  if (!path.startsWith("models/") || (selected.size && !selected.has(path)))
+    continue;
   const file = await open(join(source, path), "r"),
     modelHash = createHash("sha256"),
     parts = [];
@@ -83,8 +87,14 @@ for (const [path, expected] of Object.entries(manifest.files)) {
     true,
   );
 }
-index.original_bytes = originalBytes;
-index.compressed_bytes = compressedBytes;
+index.original_bytes = Object.values(index.models).reduce(
+  (sum, model) => sum + model.bytes,
+  0,
+);
+index.compressed_bytes = Object.values(index.models).reduce(
+  (sum, model) => sum + model.parts.reduce((n, part) => n + part.bytes, 0),
+  0,
+);
 await writeFile(
   new URL("index.json", root),
   JSON.stringify(index, null, 2) + "\n",

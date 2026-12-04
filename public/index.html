@@ -95,6 +95,18 @@
               </option>
               <option value="vocal">An isolated vocal — skip separation</option>
             </select>
+            <label for="precision">Generator precision</label>
+            <select id="precision">
+              <option value="fp32" selected>FP32 — original reference</option>
+              <option value="q8">
+                Q8 / FP16 hybrid — compact, Desktop only
+              </option>
+            </select>
+            <p>
+              Q8 uses 8-bit matrix weights with mixed FP16/FP32 generator
+              compute. The vocoder stays FP32. This is the tested hybrid, not
+              per-layer speed-tuned. FP32 remains the default.
+            </p>
             <label for="profile">Processing profile · Firefox first</label
             ><select id="profile">
               <option value="auto" selected>
@@ -104,10 +116,10 @@
               <option value="low">Lower-buffer — 4-second windows</option>
             </select>
             <p>
-              Both profiles use the same FP32 voice weights and reference.
-              Smaller windows can change pitch and timbre; the lower-buffer
-              sample passed a listening check, but real phone hardware and total
-              memory use remain unvalidated.
+              Both window profiles keep the same voice and reference; precision
+              is selected separately. Smaller windows can change pitch and
+              timbre; the lower-buffer sample passed a listening check, but real
+              phone hardware and total memory use remain unvalidated.
             </p>
           </details>
           <button id="convert" class="primary-button" type="button" disabled>
@@ -327,6 +339,6 @@
         <a href="credits.html">Third-party software</a>
       </p>
     </footer>
-    <script type="module" src="app.js?v=studio-1"></script>
+    <script type="module" src="app.js?v=compact-1"></script>
   </body>
 </html>

@@ -17,8 +17,14 @@ import {
 } from "./dsp.js";
 import { separate } from "./separate.js";
 import { chooseProfile } from "./profiles.js";
+import { modelSpec, precisionManifest } from "./precision.js";
 
-let manifest, device, sessionHandle, lastStage, profile;
+let manifest,
+  device,
+  sessionHandle,
+  lastStage,
+  profile,
+  precision = "fp32";
 const timings = {},
   messages = [];
 const report = (value) => {
@@ -39,10 +45,14 @@ for (const level of ["warn", "error"]) {
 
 async function open(name, strict = false, gpuOutput = false) {
   const started = performance.now();
-  const model = await asset(`models/${name}.onnx`, report);
+  const spec = modelSpec(manifest, name, precision);
+  const model = await asset(spec.graph, report);
   const externalData = [];
-  for (const path of manifest.model_weights[name] ?? [])
-    externalData.push({ path, data: await asset(`models/${path}`, report) });
+  for (const weight of spec.weights)
+    externalData.push({
+      path: weight.path,
+      data: await asset(weight.asset, report),
+    });
   const cpuOnly = name === "separator" && profile?.separator_backend === "wasm";
   report({
     phase: "compile",
@@ -101,9 +111,10 @@ async function gpu(requested) {
   });
   if (!adapter) throw new Error("No WebGPU adapter is available.");
   profile = chooseProfile(requested, adapter.limits);
+  modelSpec(manifest, profile.generator, precision);
   report({
     phase: "profile",
-    message: `Using ${profile.id === "low" ? "experimental lower-buffer, 4-second" : "desktop, 20.3-second"} windows. Learned weights remain FP32.`,
+    message: `Using ${profile.id === "low" ? "experimental lower-buffer, 4-second" : "desktop, 20.3-second"} windows. ${precision === "q8" ? "Q8 generator weights, mixed FP16/FP32 compute; FP32 vocoder." : "Learned weights remain FP32."}`,
   });
   if (!adapter.features.has("shader-f16"))
     throw new Error("This source encoder requires WebGPU shader-f16 support.");
@@ -420,7 +431,15 @@ async function convert(left, right, mode, requested) {
       voice: "Rajesh V2",
       processing_profile: profile.id,
       window_seconds: profile.chunk_samples / RATE,
-      model_precision: "float32; no voice-weight quantization",
+      model_precision:
+        precision === "q8"
+          ? "Q8 generator MatMul weights; mixed FP16/FP32 compute; FP32 vocoder"
+          : "float32; no voice-weight quantization",
+      precision_id: precision,
+      precision_scope:
+        precision === "q8"
+          ? "132 constant MatMul weights quantized in blocks of 32; selected sensitive operations and Euler state updates remain FP32. Source/pitch/separation and vocoder unchanged. Not per-layer speed-tuned."
+          : "Unchanged FP32 reference model",
       mobile_device_validated: false,
       duration_seconds: length / RATE,
       samples: length,
@@ -461,6 +480,8 @@ self.onmessage = async ({ data }) => {
       throw new Error(
         "This page and model manifest have incompatible versions. Refresh the page.",
       );
+    precision = data.precision ?? "fp32";
+    manifest = precisionManifest(manifest, precision);
     setManifest(manifest);
     if (data.type === "prepare") {
       for (const path of Object.keys(manifest.files)) await asset(path, report);

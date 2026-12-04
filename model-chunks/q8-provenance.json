@@ -1,0 +1,28 @@
+{
+  "precision": "Q8 constant MatMul weights, remaining generator mixed FP16/FP32, FP32 state updates/vocoder",
+  "quantized_matmul_nodes": 132,
+  "block_size": 32,
+  "symmetric": true,
+  "desktop_only": true,
+  "per_layer_speed_tuned": false,
+  "retrained": false,
+  "default_changed": false,
+  "model_files": {
+    "models/q8/generate.onnx": {
+      "bytes": 4768710,
+      "sha256": "1d74bb20f09b3cc6c0a601486b52d789d08eb3a0cc7b9d2142c0e5a0eac33041"
+    },
+    "models/q8/generate.onnx.weights": {
+      "bytes": 188490940,
+      "sha256": "caaebe6a968de18001053f0ae36a139c69dc0f567d191756f6fb6100af3da539"
+    }
+  },
+  "export_dependencies": {
+    "numpy": "1.26.4",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "onnx-ir": "1.1.0",
+    "onnxscript": "0.7.2"
+  },
+  "validation_scope": "Same 20.3-second source, reference, seed and 50 steps in isolated headed Firefox159; physical mobile and peak memory unvalidated"
+}
